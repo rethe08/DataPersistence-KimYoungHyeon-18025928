@@ -58,18 +58,19 @@ PRD.md의 주문 관련 전체 비즈니스 로직을 담당한다.
 #   reserve_order(sample_id, customer_name, quantity) -> Order
 #     - sample_id가 존재하지 않으면 ValueError
 #     - 주문번호 자동 생성: ORD-{YYYYMMDD}-{4자리 순번}
-#       (순번 = 전체 기존 주문 수 + 1)
+#       (순번 = 전체 기존 주문 수 + 1, 4자리 0-패딩: f"{count:04d}")
+#       예: ORD-20260508-0001
 #     - 초기 상태: RESERVED
 #     - Order 생성 후 Repository에 저장
 #
 #   approve_order(order_id) -> Order
 #     - 대상 주문 상태가 RESERVED가 아니면 ValueError
 #     - 재고 충분 (sample.stock >= order.quantity):
-#         stock -= quantity
-#         status → CONFIRMED
+#         sample.stock -= order.quantity
+#         order.status → CONFIRMED
 #     - 재고 부족 (sample.stock < order.quantity):
-#         status → PRODUCING
-#         (생산 큐 순서는 PRODUCING 전환 시각 기준 FIFO)
+#         order.status → PRODUCING
+#         (생산 큐 FIFO는 Repository 삽입 순서에 의존 — 별도 정렬 없음)
 #     - 변경 사항을 Repository에 저장 후 Order 반환
 #
 #   reject_order(order_id) -> Order
@@ -79,10 +80,11 @@ PRD.md의 주문 관련 전체 비즈니스 로직을 담당한다.
 #
 #   complete_production(order_id) -> Order
 #     - 대상 주문 상태가 PRODUCING이 아니면 ValueError
-#     - 실 생산량 계산: ceil(부족분 / (yield_rate × 0.9))
+#     - 부족분 기준: complete_production() 호출 시점의 sample.stock 기준
 #         부족분 = max(order.quantity - sample.stock, 0)
-#     - sample.stock += 실 생산량
-#     - sample.stock -= order.quantity
+#     - 실 생산량 계산: ceil(부족분 / (yield_rate × 0.9))
+#     - sample.stock += 실 생산량   (생산 완료 후 재고 증가)
+#     - sample.stock -= order.quantity   (주문 수량 출고 예약)
 #     - order.status → CONFIRMED
 #     - Repository 저장 후 Order 반환
 #
@@ -95,7 +97,9 @@ PRD.md의 주문 관련 전체 비즈니스 로직을 담당한다.
 #     - 특정 status의 주문 목록 반환
 #
 #   get_production_queue() -> list[Order]
-#     - PRODUCING 상태 주문 목록 반환 (order_id 사전순 = 생성 시각 FIFO)
+#     - PRODUCING 상태 주문 목록 반환
+#     - OrderRepository.find_by_status("PRODUCING") 반환값을 그대로 사용
+#       (Repository 삽입 순서 = FIFO 보장, 추가 정렬 없음)
 #
 #   get_order_status_counts() -> dict
 #     - 상태별 주문 건수 반환
@@ -117,7 +121,7 @@ PRD.md의 주문 관련 전체 비즈니스 로직을 담당한다.
 총 생산시간 = 평균 생산시간 × 실 생산량
 ```
 
-- **부족분**: `max(order.quantity - sample.stock, 0)`
+- **부족분**: `max(order.quantity - sample.stock, 0)` — `complete_production()` 호출 시점의 stock 기준
 - **수율 0.9 보정**: 생산 오차를 감안한 안전 계수
 
 ---
@@ -164,18 +168,18 @@ PRD.md의 주문 관련 전체 비즈니스 로직을 담당한다.
 
 ## 체크리스트
 
-- [ ] `controller/sample_controller.py` 구현 (Repository 기반)
-- [ ] `controller/order_controller.py` 구현
-  - [ ] `reserve_order()` (order_id 자동 생성 포함)
-  - [ ] `approve_order()` (재고 충분/부족 분기 처리)
-  - [ ] `reject_order()`
-  - [ ] `complete_production()` (생산량 계산 및 stock 갱신)
-  - [ ] `release_order()`
-  - [ ] `get_orders_by_status()`
-  - [ ] `get_production_queue()` (FIFO 순서)
-  - [ ] `get_order_status_counts()` (REJECTED 제외)
-  - [ ] `_calculate_production_amount()` (내부 헬퍼)
-- [ ] Controller 내부에서 View import 없음 확인
-- [ ] `tests/test_sample_controller.py` 단위 테스트 6개 작성
-- [ ] `tests/test_order_controller.py` 단위 테스트 8개 작성
-- [ ] `pytest` 실행 시 14개 전체 PASS (누적 38개)
+- [x] `controller/sample_controller.py` 구현 (Repository 기반)
+- [x] `controller/order_controller.py` 구현
+  - [x] `reserve_order()` (order_id 자동 생성 포함)
+  - [x] `approve_order()` (재고 충분/부족 분기 처리)
+  - [x] `reject_order()`
+  - [x] `complete_production()` (생산량 계산 및 stock 갱신)
+  - [x] `release_order()`
+  - [x] `get_orders_by_status()`
+  - [x] `get_production_queue()` (FIFO 순서)
+  - [x] `get_order_status_counts()` (REJECTED 제외)
+  - [x] `_calculate_production_amount()` (내부 헬퍼)
+- [x] Controller 내부에서 View import 없음 확인
+- [x] `tests/test_sample_controller.py` 단위 테스트 6개 작성
+- [x] `tests/test_order_controller.py` 단위 테스트 8개 작성
+- [x] `pytest` 실행 시 14개 전체 PASS (누적 39개)
