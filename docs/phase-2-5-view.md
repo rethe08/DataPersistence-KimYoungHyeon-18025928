@@ -48,21 +48,20 @@ PRD.md 6개 메뉴 전체의 입출력을 지원한다.
 #     - 상태별 주문 건수 출력
 #     - counts 형식: {"RESERVED": n, "PRODUCING": n, "CONFIRMED": n, "RELEASE": n}
 #
-#   show_stock_summary(samples: list[Sample], orders: list[Order]) -> None
+#   show_stock_summary(samples: list[Sample], stock_status: dict) -> None
 #     - 시료별 재고 상태 테이블 출력
 #     - 컬럼: 시료ID | 이름 | 재고 | 상태
-#     - 상태 판정은 View에서 직접 계산하지 않고, 호출자(main.py)가 전달한
-#       stock_status: dict {"sample_id": "여유"|"부족"|"고갈"} 를 사용한다.
-#     - 시그니처: show_stock_summary(samples, stock_status: dict) -> None
+#     - stock_status: {"sample_id": "여유"|"부족"|"고갈"} — 호출자(main.py)가 계산하여 전달
+#     - View는 상태 문자열을 출력만 하며 판정 로직을 포함하지 않는다
 #
-#   show_production_status(orders: list[Order], samples: list[Sample]) -> None
-#     - 생산라인 현황 출력 (PRODUCING 주문 목록)
+#   show_production_status(production_info: list[dict]) -> None
+#     - PRD 5.5.3(생산 현황) + PRD 5.5.4(대기 주문) 통합 출력
+#     - PRODUCING 주문 목록을 생산 큐 순서(FIFO)대로 표시
 #     - 컬럼: 주문번호 | 시료명 | 고객명 | 주문수량 | 실생산량 | 예상소요시간(min)
-#     - 실생산량·예상소요시간은 호출자(main.py)가 미리 계산하여
-#       production_info: list[dict] 형태로 전달한다.
-#     - 시그니처: show_production_status(production_info: list[dict]) -> None
+#     - 실생산량·예상소요시간은 호출자(main.py)가 미리 계산하여 전달
 #       각 dict: {order_id, sample_name, customer_name, quantity,
 #                 production_amount, estimated_time}
+#     - 목록이 비어있으면 "생산 중인 주문이 없습니다." 출력
 #
 #   show_message(msg: str) -> None
 #     - 단순 메시지 1줄 출력
@@ -132,16 +131,16 @@ PRD.md 6개 메뉴 전체의 입출력을 지원한다.
 
 ## 체크리스트
 
-- [ ] `view/console_view.py` ConsoleView 구현
-- [ ] `show_main_menu()` 구현
-- [ ] `show_sample_menu()` 구현
-- [ ] `show_sample_list()` 구현 (빈 목록 처리 포함)
-- [ ] `show_order_list()` 구현 (빈 목록 처리 포함)
-- [ ] `show_order_status_summary()` 구현
-- [ ] `show_stock_summary()` 구현 (stock_status dict 기반 출력)
-- [ ] `show_production_status()` 구현 (production_info list[dict] 기반 출력)
-- [ ] `show_message()` 구현
-- [ ] 입력 메서드 5종 구현 (get_user_choice, input_sample_data, input_search_keyword, input_order_data, input_order_id)
-- [ ] `tests/test_console_view.py` 단위 테스트 8개 작성
-- [ ] `pytest` 실행 시 8개 전체 PASS (누적 46개)
-- [ ] View 내부에서 Controller·Repository import 없음 확인
+- [x] `view/console_view.py` ConsoleView 구현
+- [x] `show_main_menu()` 구현
+- [x] `show_sample_menu()` 구현
+- [x] `show_sample_list()` 구현 (빈 목록 처리 포함)
+- [x] `show_order_list()` 구현 (빈 목록 처리 포함)
+- [x] `show_order_status_summary()` 구현
+- [x] `show_stock_summary()` 구현 (stock_status dict 기반 출력)
+- [x] `show_production_status()` 구현 (production_info list[dict] 기반 출력)
+- [x] `show_message()` 구현
+- [x] 입력 메서드 5종 구현 (get_user_choice, input_sample_data, input_search_keyword, input_order_data, input_order_id)
+- [x] `tests/test_console_view.py` 단위 테스트 8개 작성
+- [x] `pytest` 실행 시 8개 전체 PASS (누적 47개)
+- [x] View 내부에서 Controller·Repository import 없음 확인

@@ -16,7 +16,7 @@
 | 2-2 | Model 구현 | phase-2-2-model.md | 완료 |
 | 2-3 | Repository 구현 | phase-2-3-repository.md | 완료 |
 | 2-4 | Controller 구현 | phase-2-4-controller.md | 완료 |
-| 2-5 | View 구현 | phase-2-5-view.md | 미착수 |
+| 2-5 | View 구현 | phase-2-5-view.md | 완료 |
 | 2-6 | main.py 통합 | phase-2-6-main.md | 미착수 |
 
 ---
