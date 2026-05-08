@@ -13,7 +13,7 @@
 | Sub-Phase | 이름 | 세부 문서 | 상태 |
 |-----------|------|-----------|------|
 | 2-1 | 프로젝트 초기 구조 설정 | phase-2-1-project-setup.md | 완료 |
-| 2-2 | Model 구현 | phase-2-2-model.md | 미착수 |
+| 2-2 | Model 구현 | phase-2-2-model.md | 완료 |
 | 2-3 | Repository 구현 | phase-2-3-repository.md | 미착수 |
 | 2-4 | Controller 구현 | phase-2-4-controller.md | 미착수 |
 | 2-5 | View 구현 | phase-2-5-view.md | 미착수 |
@@ -142,11 +142,11 @@ main.py ─── Controller ─── Repository ─── JSON 파일
 
 | 파일 | 테스트 수 |
 |------|----------|
-| test_sample_model.py | 7 |
+| test_sample_model.py | 8 |
 | test_order_model.py | 6 |
 | test_sample_repository.py | 6 |
 | test_order_repository.py | 5 |
 | test_sample_controller.py | 6 |
 | test_order_controller.py | 8 |
 | test_console_view.py | 8 |
-| **합계** | **46** |
+| **합계** | **47** |
