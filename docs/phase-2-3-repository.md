@@ -62,9 +62,12 @@ Repository는 파일 I/O와 Model 변환만 담당하며, 비즈니스 로직을
 
 ### `repository/order_repository.py`
 
+> PRD.md에 주문 삭제 기능이 없으므로 OrderRepository는 Delete를 구현하지 않는다. (CRU만 구현)
+
 ```python
 # OrderRepository 클래스
-# 역할: Order 엔티티의 JSON CRUD
+# 역할: Order 엔티티의 JSON CRU (Create/Read/Update)
+#       PRD.md에 주문 삭제 기능이 없으므로 Delete는 구현하지 않음
 #
 # 생성자:
 #   __init__(filepath: str)
@@ -79,10 +82,12 @@ Repository는 파일 I/O와 Model 변환만 담당하며, 비즈니스 로직을
 #     - 없으면 None 반환
 #
 #   find_all() -> list[Order]
-#     - 저장된 전체 Order 목록 반환 (저장 순서 유지)
+#     - 저장된 전체 Order 목록 반환 (저장 순서 유지 — 삽입 순서 FIFO)
 #
 #   find_by_status(status: str) -> list[Order]
 #     - 특정 status를 가진 Order 목록 반환
+#     - 반환 순서: 저장 순서(삽입 순서) 유지 — FIFO 보장
+#       (PRD.md 5.5.4 생산 큐 FIFO 스케줄링을 Repository 레이어에서 보장)
 #
 #   update(order: Order) -> None
 #     - 동일 order_id의 Order 데이터 갱신
@@ -139,7 +144,7 @@ Repository는 파일 I/O와 Model 변환만 담당하며, 비즈니스 로직을
 
 ## 단위 테스트
 
-> 테스트는 `tmp_path` (pytest fixture) 또는 임시 파일을 사용하여 실제 `data/` 폴더를 오염시키지 않는다.
+> 테스트는 pytest의 `tmp_path` fixture를 사용하여 실제 `data/` 폴더를 오염시키지 않는다.
 
 ### `tests/test_sample_repository.py` (6개)
 
@@ -158,7 +163,7 @@ Repository는 파일 I/O와 Model 변환만 담당하며, 비즈니스 로직을
 |---------|----------|
 | `test_save_and_find_by_id` | save 후 find_by_id로 동일 Order 반환 |
 | `test_find_all_returns_all` | 복수 save 후 find_all 건수 확인 |
-| `test_find_by_status` | 특정 status Order만 필터링 반환 |
+| `test_find_by_status` | 특정 status Order만 필터링 반환 (삽입 순서 FIFO 보장 확인) |
 | `test_update_status` | update 후 변경된 status 값 반영 확인 |
 | `test_find_by_id_not_exists_returns_none` | 미존재 order_id → None 반환 |
 
@@ -166,11 +171,11 @@ Repository는 파일 I/O와 Model 변환만 담당하며, 비즈니스 로직을
 
 ## 체크리스트
 
-- [ ] `repository/json_handler.py` JsonHandler 구현 (load/save, 파일 미존재 시 빈 dict)
-- [ ] `repository/sample_repository.py` SampleRepository 구현 (save/find_by_id/find_all/update/delete)
-- [ ] `repository/order_repository.py` OrderRepository 구현 (save/find_by_id/find_all/find_by_status/update)
-- [ ] Repository 내부에서 비즈니스 로직 없음 확인
-- [ ] `tests/test_sample_repository.py` 단위 테스트 6개 작성
-- [ ] `tests/test_order_repository.py` 단위 테스트 5개 작성
-- [ ] `pytest` 실행 시 11개 전체 PASS (누적 24개)
-- [ ] 테스트가 실제 `data/` 폴더를 오염시키지 않음 확인
+- [x] `repository/json_handler.py` JsonHandler 구현 (load/save, 파일 미존재 시 빈 dict)
+- [x] `repository/sample_repository.py` SampleRepository 구현 (save/find_by_id/find_all/update/delete)
+- [x] `repository/order_repository.py` OrderRepository 구현 (save/find_by_id/find_all/find_by_status/update)
+- [x] Repository 내부에서 비즈니스 로직 없음 확인
+- [x] `tests/test_sample_repository.py` 단위 테스트 6개 작성
+- [x] `tests/test_order_repository.py` 단위 테스트 5개 작성
+- [x] `pytest` 실행 시 11개 전체 PASS (누적 25개)
+- [x] 테스트가 실제 `data/` 폴더를 오염시키지 않음 확인
