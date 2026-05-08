@@ -50,7 +50,7 @@ PRD.md 전체 6개 메뉴가 동작하는 JSON 영속 콘솔 앱을 완성한다
 #   RESERVED 주문 목록 출력: order_ctrl.get_orders_by_status("RESERVED")
 #   → view.show_order_list()
 #   view.input_order_id()
-#   승인/거절 선택:
+#   승인/거절 선택 (view.get_user_choice() 재호출):
 #     [1] 승인 → order_ctrl.approve_order()
 #               → view.show_message("승인 완료: {status}")
 #     [2] 거절 → order_ctrl.reject_order()
@@ -68,11 +68,12 @@ PRD.md 전체 6개 메뉴가 동작하는 JSON 영속 콘솔 앱을 완성한다
 #
 # ── 메뉴 [5] 생산라인 ──
 #   producing_orders = order_ctrl.get_production_queue()
-#   production_info 계산 (main.py에서 직접):
+#   production_info 계산 (main.py에서 math.ceil 직접 사용):
+#     import math
 #     각 주문에 대해:
 #       sample = sample_ctrl.get_by_id(order.sample_id)
 #       shortage = max(order.quantity - sample.stock, 0)
-#       production_amount = order_ctrl._calculate_production_amount(shortage, sample.yield_rate)
+#       production_amount = math.ceil(shortage / (sample.yield_rate * 0.9))  # PRD 5.5.1
 #       estimated_time = sample.avg_production_time * production_amount
 #   → view.show_production_status(production_info)
 #   생산 완료 처리:
@@ -96,9 +97,13 @@ PRD.md 전체 6개 메뉴가 동작하는 JSON 영속 콘솔 앱을 완성한다
 #
 # ── 내부 헬퍼 (main.py 전용) ──
 #   _calc_stock_state(sample, reserved_orders) -> str
+#     - 판정 우선순위: 고갈 → 부족 → 여유 순서로 검사
 #     - "고갈" : sample.stock == 0
-#     - "부족" : 0 < sample.stock < 해당 시료의 RESERVED 총 수량
-#     - "여유" : 그 외
+#     - "부족" : 0 < sample.stock < sum(o.quantity for o in reserved_orders
+#                                        if o.sample_id == sample.id)
+#                (해당 시료 ID로 필터링한 RESERVED 주문의 수량 합계와 비교)
+#     - "여유" : 위 두 조건에 해당하지 않는 경우
+#                (RESERVED 주문이 없으면 항상 여유, stock=0인 경우는 고갈이 우선)
 ```
 
 ---
@@ -111,7 +116,7 @@ PRD.md 전체 6개 메뉴가 동작하는 JSON 영속 콘솔 앱을 완성한다
 | Repository | JSON I/O, Model 변환 | 비즈니스 로직, View import |
 | Controller | Model·Repository 사용, 비즈니스 로직 | View import |
 | View | 입출력, Model 타입 참조 | Controller·Repository import, 비즈니스 로직 |
-| main.py | Controller·View 연결, 재고 상태 계산 | 복잡한 비즈니스 로직 직접 구현 |
+| main.py | Controller·View 연결, 재고 상태 판정(_calc_stock_state), 생산량 표시용 계산(math.ceil) | 복잡한 비즈니스 로직 직접 구현 |
 
 ---
 
@@ -154,17 +159,17 @@ PRD.md 전체 6개 메뉴가 동작하는 JSON 영속 콘솔 앱을 완성한다
 
 ## 체크리스트
 
-- [ ] `main.py` 구현 (전체 메뉴 루프 + MVC 연결)
-- [ ] `[1]` 시료 관리 서브메뉴 동작 확인 (등록/목록/검색)
-- [ ] `[2]` 시료 주문 동작 확인
-- [ ] `[3]` 주문 승인 (재고 충분) 동작 확인
-- [ ] `[3]` 주문 승인 (재고 부족 → PRODUCING) 동작 확인
-- [ ] `[3]` 주문 거절 동작 확인
-- [ ] `[4]` 모니터링 (주문 상태별 건수 + 재고 상태) 동작 확인
-- [ ] `[5]` 생산라인 현황 출력 및 생산 완료 처리 동작 확인
-- [ ] `[6]` 출고 처리 동작 확인
-- [ ] `[0]` 종료 동작 확인
-- [ ] 잘못된 입력 처리 확인
-- [ ] 앱 재시작 후 데이터 영속성 확인
-- [ ] 전체 단위 테스트 47개 PASS 확인
-- [ ] MVC + Repository 역할 분리 원칙 최종 확인
+- [x] `main.py` 구현 (전체 메뉴 루프 + MVC 연결)
+- [x] `[1]` 시료 관리 서브메뉴 동작 확인 (등록/목록/검색)
+- [x] `[2]` 시료 주문 동작 확인
+- [x] `[3]` 주문 승인 (재고 충분) 동작 확인
+- [x] `[3]` 주문 승인 (재고 부족 → PRODUCING) 동작 확인
+- [x] `[3]` 주문 거절 동작 확인
+- [x] `[4]` 모니터링 (주문 상태별 건수 + 재고 상태) 동작 확인
+- [x] `[5]` 생산라인 현황 출력 및 생산 완료 처리 동작 확인
+- [x] `[6]` 출고 처리 동작 확인
+- [x] `[0]` 종료 동작 확인
+- [x] 잘못된 입력 처리 확인
+- [x] 앱 재시작 후 데이터 영속성 확인
+- [x] 전체 단위 테스트 47개 PASS 확인
+- [x] MVC + Repository 역할 분리 원칙 최종 확인

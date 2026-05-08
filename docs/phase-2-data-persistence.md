@@ -17,7 +17,7 @@
 | 2-3 | Repository 구현 | phase-2-3-repository.md | 완료 |
 | 2-4 | Controller 구현 | phase-2-4-controller.md | 완료 |
 | 2-5 | View 구현 | phase-2-5-view.md | 완료 |
-| 2-6 | main.py 통합 | phase-2-6-main.md | 미착수 |
+| 2-6 | main.py 통합 | phase-2-6-main.md | 완료 |
 
 ---
 
@@ -134,7 +134,7 @@ main.py ─── Controller ─── Repository ─── JSON 파일
 | Repository | JSON 파일 I/O, Model 변환 | Controller·View import, 비즈니스 로직 |
 | Controller | Model·Repository 사용, 비즈니스 로직 | View import |
 | View | 입출력, Model 타입 참조 | Controller·Repository import, 비즈니스 로직 |
-| main.py | Controller·View 연결 | 비즈니스 로직 직접 구현 |
+| main.py | Controller·View 연결, 재고 상태 판정(_calc_stock_state), 생산량 표시용 계산(math.ceil) | 복잡한 비즈니스 로직 직접 구현 |
 
 ---
 
